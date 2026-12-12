@@ -14,6 +14,7 @@ import {
   hexToRgb, rgbToHex
 } from '../../theme/tokens';
 import { previewTheme, revertThemePreview } from '../../theme/applyTheme';
+import { showConfirm } from '../dialog';
 import clsx from 'clsx';
 
 interface CustomPaletteEditorProps {
@@ -410,14 +411,14 @@ export function CustomPaletteEditor({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-xl flex flex-col justify-end md:justify-center items-center p-0 md:p-6"
+        className="dialog-backdrop fixed inset-0 z-[150] flex flex-col justify-end md:justify-center items-center p-0 md:p-6"
       >
         <motion.div
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 50, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-          className="w-full max-w-6xl h-[94vh] md:h-[88vh] bg-surface border border-border-subtle rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-text-primary"
+          className="dialog-surface w-full max-w-6xl h-[94vh] md:h-[88vh] rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-text-primary"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface/90 backdrop-blur-md z-20 shrink-0">
@@ -478,8 +479,14 @@ export function CustomPaletteEditor({
 
               {initialPalette?.id && onDelete && (
                 <button
-                  onClick={() => {
-                    if (confirm(`Delete theme "${name}"?`)) {
+                  onClick={async () => {
+                    const confirmed = await showConfirm({
+                      title: 'Delete Custom Theme?',
+                      message: `Are you sure you want to permanently delete "${name}"?`,
+                      confirmText: 'Delete Theme',
+                      variant: 'danger',
+                    });
+                    if (confirmed) {
                       onDelete(initialPalette.id);
                       onClose();
                     }
@@ -636,7 +643,7 @@ export function CustomPaletteEditor({
                           <span>Harmony</span>
                           <ChevronDown className="w-3 h-3" />
                         </button>
-                        <div className="absolute top-full left-0 mt-1 hidden group-hover:flex flex-col bg-background-elevated border border-border-subtle rounded-xl shadow-xl p-1 z-40 min-w-[140px]">
+                        <div className="absolute top-full left-0 mt-1 hidden group-hover:flex flex-col popover-surface p-1.5 z-40 min-w-[140px]">
                           <button onClick={() => handleBalance('analogous')} className="px-3 py-1.5 text-left text-xs rounded hover:bg-surface text-text-primary">Analogous</button>
                           <button onClick={() => handleBalance('complementary')} className="px-3 py-1.5 text-left text-xs rounded hover:bg-surface text-text-primary">Complementary</button>
                           <button onClick={() => handleBalance('monochrome')} className="px-3 py-1.5 text-left text-xs rounded hover:bg-surface text-text-primary">Monochrome</button>

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { applyTheme } from '../theme/applyTheme';
+import { applyDialogTokensToRoot, DEFAULT_DIALOG_SETTINGS } from '../theme/dialogTokens';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const settings = useSettingsStore();
@@ -32,6 +33,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.add(`texture-${settings.texture}`);
     root.classList.add(`nav-${settings.navStyle}`);
 
+    // 4. Ensure dialog tokens are synchronized
+    const isDark = root.classList.contains('dark');
+    const accent = getComputedStyle(root).getPropertyValue('--color-accent').trim() || '#38BDF8';
+    applyDialogTokensToRoot(
+      settings.dialogSettings || DEFAULT_DIALOG_SETTINGS,
+      isDark,
+      accent,
+      settings.appearance
+    );
+
   }, [
     settings.appearance,
     settings.customPalettes,
@@ -44,7 +55,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     settings.typography,
     settings.shapeLanguage,
     settings.texture,
-    settings.navStyle
+    settings.navStyle,
+    settings.dialogSettings
   ]);
 
   return <>{children}</>;

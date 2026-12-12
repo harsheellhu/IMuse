@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Plus, User, Compass, Moon, Sun, Laptop, Palette, Paintbrush, SlidersHorizontal, Image, Link2, Book, Film, Tv, MapPin, Music, Sparkles } from 'lucide-react';
+import { Search, Plus, User, Compass, Moon, Sun, Laptop, Palette, Paintbrush, SlidersHorizontal, Image, Link2, Book, Film, Tv, MapPin, Music, Sparkles, Crown, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useLaunchTransitionStore } from '../../store/useLaunchTransitionStore';
@@ -43,6 +43,8 @@ export function Navbar() {
     { label: 'TV Shows', path: '/tv-shows' },
     { label: 'Places', path: '/places' },
     { label: 'Collections', path: '/collections' },
+    { label: 'Canon', path: '/canon' },
+    { label: 'Archive', path: '/archive-intelligence' },
     { label: 'Music', path: '/music' },
   ];
 
@@ -172,7 +174,7 @@ export function Navbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
-                className="absolute top-12 right-0 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-lg py-2 flex flex-col z-50 overflow-hidden"
+                className="popover-surface absolute top-12 right-0 w-48 py-2 flex flex-col z-50 overflow-hidden"
               >
                 {[
                   { icon: Image, label: 'Add inspiration' },
@@ -263,7 +265,7 @@ export function Navbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.2 }}
-                className="absolute top-12 right-0 w-48 bg-bg-elevated border border-border-subtle rounded-xl shadow-lg py-2 flex flex-col z-50 overflow-hidden"
+                className="popover-surface absolute top-12 right-0 w-48 py-2 flex flex-col z-50 overflow-hidden"
               >
                 <div className="px-4 py-2 border-b border-border-subtle/50 mb-1">
                   <p className="text-sm font-medium text-text-primary truncate">{currentUser.name}</p>
@@ -272,6 +274,8 @@ export function Navbar() {
                 <Link to="/profile/me" onClick={() => setProfileMenuOpen(false)} className="px-4 py-2 text-[13px] text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">Your Profile</Link>
                 <Link to="/library" onClick={() => setProfileMenuOpen(false)} className="px-4 py-2 text-[13px] text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">Library</Link>
                 <Link to="/collections" onClick={() => setProfileMenuOpen(false)} className="px-4 py-2 text-[13px] text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors">Collections</Link>
+                <Link to="/canon" onClick={() => setProfileMenuOpen(false)} className="px-4 py-2 text-[13px] text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors flex items-center justify-between"><span>Personal Canon</span><Crown className="w-3.5 h-3.5 text-amber-500" /></Link>
+                <Link to="/archive-intelligence" onClick={() => setProfileMenuOpen(false)} className="px-4 py-2 text-[13px] text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors flex items-center justify-between"><span>Archive Intelligence</span><ShieldCheck className="w-3.5 h-3.5 text-violet-400" /></Link>
                 <div className="h-px bg-border-subtle/50 my-1 mx-3" />
                 <button 
                   onClick={() => {

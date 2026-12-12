@@ -391,7 +391,7 @@ export function TrailViewer({ trail, isOpen, onClose, initialStepIndex = 0 }: Tr
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-bg-base/70 backdrop-blur-sm"
+                className="dialog-backdrop"
                 onClick={() => setIsOverviewOpen(false)}
               />
               <motion.div
@@ -399,7 +399,7 @@ export function TrailViewer({ trail, isOpen, onClose, initialStepIndex = 0 }: Tr
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                className="relative w-full max-w-md h-full bg-bg-elevated border-l border-border-subtle shadow-2xl flex flex-col z-10 overflow-hidden"
+                className="dialog-surface rounded-none border-y-0 border-r-0 border-l relative w-full max-w-md h-full shadow-2xl flex flex-col z-10 overflow-hidden"
               >
                 <div className="p-6 border-b border-border-subtle flex items-center justify-between">
                   <h3 className="font-serif text-xl font-medium text-text-primary">Trail Overview</h3>

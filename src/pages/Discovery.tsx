@@ -456,7 +456,7 @@ export function Discovery() {
                       initial={{ opacity: 0, y: 6, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                      className="absolute right-0 top-9 w-72 bg-bg-elevated border border-border-subtle rounded-xl shadow-xl z-40 p-2 overflow-hidden"
+                      className="popover-surface absolute right-0 top-9 w-72 z-40 p-2 overflow-hidden"
                     >
                       <div className="flex items-center justify-between px-2 py-1.5 border-b border-border-subtle/50 mb-1 text-[11px] text-text-muted">
                         <span>Search History</span>

@@ -9,6 +9,8 @@ import clsx from 'clsx';
 import { DiscoveryPackCarousel } from './DiscoveryPackCarousel';
 
 import { ThemePaletteCarousel } from './ThemePaletteCarousel';
+import { DialogAppearanceSettings } from './DialogAppearanceSettings';
+import { showPrompt } from '../dialog';
 
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
@@ -91,10 +93,17 @@ export function SettingsOverlay() {
             <ThemePaletteCarousel />
           </div>
 
+          {/* Dialog Appearance & Liquid Glass System */}
+          <DialogAppearanceSettings />
+
           <SettingCarousel title="Your Presets" description="Save and load your favorite configurations.">
             <div className="relative flex-shrink-0 w-48 h-32 rounded-xl border border-border-subtle bg-surface flex flex-col items-center justify-center p-4 cursor-pointer hover:bg-background-elevated transition-colors"
-                 onClick={() => {
-                   const name = prompt('Name your new preset:');
+                 onClick={async () => {
+                   const name = await showPrompt({
+                     title: 'Name Your Preset',
+                     message: 'Save your current theme, typography, layout, and dialog appearance settings.',
+                     placeholder: 'e.g. Minimalist Observatory',
+                   });
                    if (name) settings.savePreset(name);
                  }}>
               <Plus className="w-6 h-6 text-text-muted mb-2" />

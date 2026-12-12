@@ -177,7 +177,7 @@ export function MuseumRoomPage() {
         <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50">
           <button 
             onClick={() => setIsExhibitionMode(false)}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-bg-elevated/90 backdrop-blur-md border border-border-subtle text-text-primary text-[10px] uppercase tracking-[0.2em] hover:bg-bg-elevated transition-colors shadow-lg cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full popover-surface text-text-primary text-[10px] uppercase tracking-[0.2em] transition-colors shadow-lg cursor-pointer"
           >
             <Layout className="w-3.5 h-3.5" /> Edit Room
           </button>

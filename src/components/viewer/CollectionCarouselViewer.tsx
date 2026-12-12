@@ -159,7 +159,7 @@ const CarouselContent: React.FC<{
           type="button"
           aria-label="Close collection viewer"
           onClick={onClose}
-          className="w-10 h-10 rounded-full flex items-center justify-center text-text-primary bg-bg-elevated/70 hover:bg-bg-elevated backdrop-blur-md border border-border-subtle transition-all cursor-pointer shadow-sm active:scale-95"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-text-primary popover-surface transition-all cursor-pointer shadow-sm active:scale-95"
         >
           <X className="w-5 h-5" />
         </button>

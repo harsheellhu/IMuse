@@ -132,7 +132,7 @@ export function SearchOverlay() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="absolute inset-0 bg-bg-base/90 backdrop-blur-md"
+            className="dialog-backdrop"
             onClick={() => setSearchOpen(false)}
           />
 
@@ -141,7 +141,7 @@ export function SearchOverlay() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-2xl"
+            className="dialog-surface relative w-full max-w-2xl overflow-hidden rounded-2xl shadow-2xl"
           >
             <div className="relative flex items-center">
               {isSearching ? (
@@ -155,11 +155,11 @@ export function SearchOverlay() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search titles, creators, tags..."
-                className="w-full h-20 pl-16 pr-16 bg-bg-elevated border-b border-border-subtle text-xl md:text-2xl font-light text-text-primary placeholder:text-text-muted/60 shadow-2xl focus:outline-none rounded-t-2xl rounded-b-none transition-all"
+                className="w-full h-20 pl-16 pr-16 bg-transparent border-b border-border-subtle text-xl md:text-2xl font-light text-text-primary placeholder:text-text-muted/60 focus:outline-none transition-all"
               />
               <button 
                 onClick={() => setSearchOpen(false)}
-                className="absolute right-6 p-2 text-text-muted hover:text-text-primary transition-colors rounded-full hover:bg-bg-secondary"
+                className="absolute right-6 p-2 text-text-muted hover:text-text-primary transition-colors rounded-full hover:bg-surface/50"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -167,7 +167,7 @@ export function SearchOverlay() {
 
             {/* Quick Link to Discovery Studio when query is empty */}
             {!searchQuery.trim() && (
-              <div className="w-full bg-bg-elevated rounded-b-2xl shadow-2xl border border-t-0 border-border-subtle p-4 flex flex-col gap-2">
+              <div className="w-full bg-transparent p-4 flex flex-col gap-2">
                 <button
                   onClick={() => {
                     setSearchOpen(false);
@@ -195,7 +195,7 @@ export function SearchOverlay() {
 
             {/* Results Dropdown */}
             {searchQuery.trim() && (
-              <div className="w-full bg-bg-elevated rounded-b-2xl shadow-2xl border border-t-0 border-border-subtle overflow-hidden flex flex-col">
+              <div className="w-full bg-transparent overflow-hidden flex flex-col">
                 {/* Search via Discovery Studio Option */}
                 <button
                   onClick={() => {

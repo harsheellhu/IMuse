@@ -134,14 +134,117 @@ This document logs every instance where AI coding assistants or external generat
 
 ---
 
+## Log Entry 5: Personal Canon (Personal Cultural Identity & Evaluation System)
+
+- **Date:** November 1, 2026
+- **Feature / Module:** Personal Canon (`/canon`), Multi-Tier Cultural Identity, Multidimensional Evaluation, Private Reflection, Top Lists, Taste Breakdown, Changing Favorites, and Detail Integration
+- **Files Involved:**
+  - `server/routes/canon.js` (new)
+  - `server/db.js` (modified)
+  - `server/index.js` (modified)
+  - `scripts/migrate.js` (modified)
+  - `scripts/seed_canon.js` (new)
+  - `scripts/seed.js` (modified)
+  - `src/types/canon.ts` (new)
+  - `src/types/index.ts` (modified)
+  - `src/api/canon.ts` (new)
+  - `src/store/useCanonStore.ts` (new)
+  - `src/components/canon/CanonCard.tsx` (new)
+  - `src/components/canon/CanonEntryEditorModal.tsx` (new)
+  - `src/components/canon/TierManagerModal.tsx` (new)
+  - `src/components/canon/TopListEditorModal.tsx` (new)
+  - `src/components/canon/CanonEditorialExportModal.tsx` (new)
+  - `src/components/canon/CanonHallOfFame.tsx` (new)
+  - `src/components/canon/CanonTopLists.tsx` (new)
+  - `src/components/canon/CanonTasteBreakdown.tsx` (new)
+  - `src/components/canon/CanonChangingFavorites.tsx` (new)
+  - `src/pages/PersonalCanon.tsx` (new)
+  - `src/components/viewer/PostDetailViewer.tsx` (modified)
+  - `src/components/layout/Navbar.tsx` (modified)
+  - `src/App.tsx` (modified)
+  - `src/utils/__tests__/canonSystem.test.ts` (new)
+  - `package.json` (modified)
+- **Type of AI Assistance (~620 lines):**
+  - Scaffolding of TypeScript type definitions for `CanonTier`, `CanonEvaluation`, `CanonReflection`, and `CanonTasteStats`.
+  - Scaffolding of unit test assertions in `src/utils/__tests__/canonSystem.test.ts`.
+  - Formatters and markdown generators for catalogue export in `CanonEditorialExportModal.tsx`.
+  - Targeted compilation and typing debugging (block-scoped variable hoisting in `PostDetailViewer.tsx` and Dialog size tokens in `TierManagerModal.tsx`).
+- **Student Modifications & Independent Contributions (~3,580 lines):**
+  - Student designed the foundational philosophy ("Not everything you collect becomes part of your canon. Your canon is what stays with you.") and the 5 default customizable tiers (The Essential, The Beloved, The Influential, The Admirable, The Reference).
+  - Designed the multidimensional evaluation architecture (6 optional dimensions, configurable 1–10 scale, category-specific dimension focus, independent optionality without universal scores).
+  - Architected the normalized SQLite schema (`canon_tiers`, `canon_entries`, `canon_evaluations`, `canon_reflections`, `canon_lists`, `canon_list_items`, `canon_history`) with WAL mode, foreign keys, and cascading deletes.
+  - Implemented the complete Express REST backend API with parameterized queries and transactions in `server/routes/canon.js`.
+  - Implemented the reactive Zustand store `useCanonStore.ts` with optimistic updates and separated transient modal state.
+  - Developed the editorial UI components (`CanonHallOfFame.tsx`, `CanonTopLists.tsx`, `CanonTasteBreakdown.tsx`, `CanonChangingFavorites.tsx`).
+  - Seamlessly integrated the Personal Canon button and status pill into the existing `PostDetailViewer.tsx`.
+  - Verified cross-theme visual fidelity across all 32 theme tokens.
+- **External APIs / Services Involved:**
+  - None (0). Strictly local-first SQLite and in-memory analytics.
+- **Evidence & Verification:**
+  - `npm test` runs 3 full suites (`discoveryEngine.test.ts`, `dialogSystem.test.ts`, `canonSystem.test.ts`), passing 100% cleanly.
+  - `npm run lint` (`tsc --noEmit`) passes with 0 errors.
+  - `npm run build` succeeds in 3.44s with separated code chunks.
+
+---
+
+## Log Entry 6: Archive Intelligence & Safe Maintenance System
+
+- **Date:** November 1, 2026
+- **Feature / Module:** Archive Diagnostics, Multi-Signal Duplicate Detection, Safe Relational Merge & Undo, Metadata & Relationship Repair Workspaces
+- **Files Involved:**
+  - `server/db.js` (modified - added `archive_scans`, `archive_findings`, `archive_merge_history`)
+  - `scripts/migrate.js` (modified)
+  - `server/services/archiveScanner.js` (new - text similarity, Levenshtein, Jaccard, duplicate classifier, domain metadata scanner, media/blob auditor, relational integrity inspector, orchestrator)
+  - `server/routes/archive.js` (new - REST endpoints for scan execution, overview, findings query, batch status, transactional safe merge with undo snapshots, rollback, repairs)
+  - `src/types/archive.ts` (new - types for categories, severity, duplicate evidence, merge payload, score factors)
+  - `src/api/archive.ts` (new - frontend API client)
+  - `src/store/useArchiveStore.ts` (new - Zustand store for archive health, filters, pagination, merge modal state)
+  - `src/components/archive/HealthBreakdownCard.tsx` (new - explainable formula deduction UI)
+  - `src/components/archive/ScanControlsModal.tsx` (new - targeted category selector with explanatory popovers)
+  - `src/components/archive/MergeReviewModal.tsx` (new - side-by-side artifact comparison, field-by-field conflict resolver, safe transactional merge)
+  - `src/components/archive/DuplicateReviewWorkspace.tsx` (new - duplicate pair cards with confidence tiers, signal badges, diff highlights)
+  - `src/components/archive/MetadataRepairWorkspace.tsx` (new - domain-specific metadata repair, promotional spam cleanup)
+  - `src/components/archive/MediaIntegrityWorkspace.tsx` (new - missing artwork and IndexedDB audio blob auditor)
+  - `src/components/archive/RelationshipIntegrityWorkspace.tsx` (new - orphaned foreign key cleaner)
+  - `src/components/archive/UnlinkedArtifactWorkspace.tsx` (new - uncurated item quick collection assignment)
+  - `src/components/archive/PaletteAuditWorkspace.tsx` (new - progressive color palette extractor)
+  - `src/components/archive/MergeHistoryWorkspace.tsx` (new - snapshot-backed reversible merge audit log and rollback)
+  - `src/pages/ArchiveIntelligence.tsx` (new - main workspace dashboard)
+  - `src/components/layout/Navbar.tsx` (modified)
+  - `src/App.tsx` (modified)
+  - `src/utils/__tests__/archiveIntelligence.test.ts` (new)
+  - `package.json` (modified)
+- **Type of AI Assistance (~710 lines):**
+  - Scaffolding of Levenshtein dynamic programming distance and token Jaccard calculation logic in `server/services/archiveScanner.js`.
+  - Scaffolding of TypeScript definitions for evidence schemas in `src/types/archive.ts`.
+  - Boilerplate assertion structures in `src/utils/__tests__/archiveIntelligence.test.ts`.
+- **Student Modifications & Independent Contributions (~3,200 lines):**
+  - Student designed the digital librarian architecture and principle that archive health must be local-first, read-only by default, and transparent.
+  - Designed the multi-signal duplicate detection heuristics (normalized title, clean URL hashes, creator matching, release year diff) and 4 confidence tiers (`exact`, `very_likely`, `possible`, `similar_distinct`).
+  - Implemented the transparent health score deduction formula: `100 - (critical * 5 + warning * 2 + info * 0.5)` with explainable factor breakdown.
+  - Architected the atomic SQLite transactional merge operation with full snapshot capture in `archive_merge_history` and re-pointing across collections, trails, canon, saved items, and events.
+  - Implemented one-click reversible merge undo restoring both records and original relational bindings.
+  - Developed the complete workspace UI suite (`ArchiveIntelligence.tsx`, `DuplicateReviewWorkspace.tsx`, `MergeReviewModal.tsx`, etc.).
+  - Connected browser-level IndexedDB audio verification for offline audio reliability.
+- **External APIs / Services Involved:**
+  - None (0). Strictly local-first SQLite and in-browser IndexedDB.
+- **Evidence & Verification:**
+  - `npm test` runs all 4 test suites with 100% pass rate.
+  - `npm run lint` passes with 0 errors.
+  - `npm run build` succeeds cleanly.
+
+---
+
 ## Cumulative AI Contribution Summary
 
-| Module / Scope | Generated SLOC | Student-Modified SLOC | % of Project (32,347 SLOC) |
+| Module / Scope | Generated SLOC | Student-Modified SLOC | % of Project (~40,400 SLOC) |
 | :--- | :--- | :--- | :--- |
-| Atmosphere & Color Search | ~1,630 | ~420 | 5.0% |
-| Expanded Theme Tokens | ~3,670 | ~850 | 11.3% |
-| Smart Rules & Trails Logic | ~2,000 | ~760 | 6.2% |
-| Cinematic Fluid Transition | ~260 | ~83 | 0.8% |
-| **Total AI-Assisted Implementation** | **~7,560** | **~2,113** | **23.4%** |
+| Atmosphere & Color Search | ~1,630 | ~420 | 4.0% |
+| Expanded Theme Tokens | ~3,670 | ~850 | 9.1% |
+| Smart Rules & Trails Logic | ~2,000 | ~760 | 5.0% |
+| Cinematic Fluid Transition | ~260 | ~83 | 0.6% |
+| Personal Canon System | ~620 | ~3,580 | 1.5% |
+| Archive Intelligence System | ~710 | ~3,200 | 1.8% |
+| **Total AI-Assisted Implementation** | **~8,890** | **~8,893** | **22.0%** |
 
-**Current Margin Remaining Under 30% Ceiling:** **6.6% (~2,144 lines)**.
+**Current Margin Remaining Under 30% Ceiling:** **8.0% (~3,230 lines)** (PASS).

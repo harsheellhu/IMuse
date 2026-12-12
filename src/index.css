@@ -740,3 +740,184 @@ body.texture-technical-grid::after {
   }
 }
 
+/* ==================================================
+   IMUSE LIQUID GLASS & DYNAMIC DIALOG VISUAL ENGINE
+   ================================================== */
+
+:root {
+  --dialog-appearance: liquid-glass;
+  --dialog-surface-bg: rgba(18, 18, 22, 0.82);
+  --dialog-surface-fallback: #121214;
+  --dialog-border-color: rgba(255, 255, 255, 0.12);
+  --dialog-blur-radius: 24px;
+  --dialog-corner-radius: 16px;
+  --dialog-inner-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+  --dialog-specular-gradient: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, transparent 100%);
+  --dialog-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.75), 0 8px 16px -4px rgba(0, 0, 0, 0.4);
+  --dialog-backdrop-bg: rgba(0, 0, 0, 0.72);
+  --dialog-backdrop-blur: 16px;
+  --dialog-anim-duration: 0.35s;
+  --dialog-anim-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --dialog-saturation: 120%;
+}
+
+.light {
+  --dialog-surface-bg: rgba(255, 255, 255, 0.85);
+  --dialog-surface-fallback: #FFFFFF;
+  --dialog-border-color: rgba(0, 0, 0, 0.09);
+  --dialog-inner-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.04);
+  --dialog-specular-gradient: linear-gradient(145deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 100%);
+  --dialog-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.1), 0 6px 12px -2px rgba(0, 0, 0, 0.05);
+  --dialog-backdrop-bg: rgba(15, 23, 42, 0.45);
+}
+
+/* Glass Dialog Container Surface */
+.dialog-surface {
+  position: relative;
+  background-color: var(--dialog-surface-bg);
+  backdrop-filter: blur(var(--dialog-blur-radius)) saturate(var(--dialog-saturation));
+  -webkit-backdrop-filter: blur(var(--dialog-blur-radius)) saturate(var(--dialog-saturation));
+  border: 1px solid var(--dialog-border-color);
+  border-radius: var(--dialog-corner-radius);
+  box-shadow: var(--dialog-shadow), var(--dialog-inner-highlight);
+  color: var(--color-text-primary);
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Specular Reflection Rim Layer */
+.dialog-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--dialog-specular-gradient);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 60%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 60%);
+  opacity: 0.9;
+  z-index: 1;
+}
+
+/* Subtle Internal Luminosity Layer */
+.dialog-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 20px 0 rgba(255, 255, 255, 0.015);
+  z-index: 1;
+}
+
+/* Graceful Fallback if backdrop-filter is unsupported */
+@supports not (backdrop-filter: blur(10px)) {
+  .dialog-surface {
+    background-color: var(--dialog-surface-fallback) !important;
+  }
+}
+
+/* Mode A: Classic Dialog Styling */
+[data-dialog-appearance="classic"] .dialog-surface,
+.dialog-appearance-classic .dialog-surface {
+  background-color: var(--dialog-surface-fallback) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25) !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+[data-dialog-appearance="classic"] .dialog-surface::before,
+[data-dialog-appearance="classic"] .dialog-surface::after,
+.dialog-appearance-classic .dialog-surface::before,
+.dialog-appearance-classic .dialog-surface::after {
+  display: none !important;
+}
+
+/* Mode C: Dynamic Adaptive Styling */
+[data-dialog-appearance="dynamic-adaptive"] .dialog-surface,
+.dialog-appearance-dynamic-adaptive .dialog-surface {
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mode D: Fluid Experimental Styling */
+[data-dialog-appearance="fluid-experimental"] .dialog-surface,
+.dialog-appearance-fluid-experimental .dialog-surface {
+  backdrop-filter: blur(32px) saturate(145%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+  box-shadow: var(--dialog-shadow), 
+              var(--dialog-inner-highlight), 
+              0 0 30px -5px rgba(255, 255, 255, 0.05);
+}
+
+/* Dialog Backdrop Overlay */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--dialog-backdrop-bg);
+  backdrop-filter: blur(var(--dialog-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--dialog-backdrop-blur));
+  will-change: opacity;
+}
+
+[data-dialog-appearance="classic"] .dialog-backdrop,
+.dialog-appearance-classic .dialog-backdrop {
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+}
+
+/* Popover & Floating Glass Surface */
+.popover-surface {
+  position: relative;
+  background-color: var(--dialog-surface-bg);
+  backdrop-filter: blur(var(--dialog-blur-radius)) saturate(var(--dialog-saturation));
+  -webkit-backdrop-filter: blur(var(--dialog-blur-radius)) saturate(var(--dialog-saturation));
+  border: 1px solid var(--dialog-border-color);
+  border-radius: max(8px, calc(var(--dialog-corner-radius) * 0.75));
+  box-shadow: var(--dialog-shadow), var(--dialog-inner-highlight);
+  color: var(--color-text-primary);
+  transform: translateZ(0);
+}
+
+.popover-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--dialog-specular-gradient);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 65%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 65%);
+  opacity: 0.8;
+}
+
+[data-dialog-appearance="classic"] .popover-surface,
+.dialog-appearance-classic .popover-surface {
+  background-color: var(--dialog-surface-fallback) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-dialog-appearance="classic"] .popover-surface::before,
+.dialog-appearance-classic .popover-surface::before {
+  display: none !important;
+}
+
+/* Mobile Bottom Sheet Presentation for Dialogs */
+@media (max-width: 767px) {
+  .dialog-bottom-sheet-mobile {
+    align-self: flex-end !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-bottom: none !important;
+    margin: 0 !important;
+    max-height: 90vh !important;
+  }
+}
+
+

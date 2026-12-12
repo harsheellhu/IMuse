@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { useState, useEffect, type ReactNode, type ErrorInfo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Bookmark, Share2, Star, PlusCircle, Globe, MapPin, AlertCircle, RefreshCw, ArrowLeft, Download, Compass, Layers, Sparkles, Palette } from 'lucide-react';
+import { X, Bookmark, Share2, Star, PlusCircle, Globe, MapPin, AlertCircle, RefreshCw, ArrowLeft, Download, Compass, Layers, Sparkles, Palette, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, ActiveViewerItem } from '../../store/useStore';
+import { useCanonStore } from '../../store/useCanonStore';
 import { Post, Book, Film, Collection, TvShow, Place } from '../../types';
 import { useImagePalette } from '../../hooks/useImagePalette';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
@@ -40,8 +41,8 @@ class ViewerErrorBoundary extends (React.Component as any) {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-background/95 backdrop-blur-md p-6 select-none">
-          <div className="max-w-md w-full p-8 rounded-2xl bg-bg-elevated border border-border-subtle text-center shadow-2xl">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center dialog-backdrop p-6 select-none">
+          <div className="max-w-md w-full p-8 rounded-2xl dialog-surface text-center shadow-2xl">
             <AlertCircle className="w-12 h-12 text-accent-primary mx-auto mb-4 opacity-80" />
             <h3 className="font-serif text-2xl mb-2 text-text-primary">Unable to display content</h3>
             <p className="text-sm text-text-secondary mb-6 font-light">
@@ -313,10 +314,13 @@ export function PostDetailViewer() {
 function ViewerContent({ item, onClose }: { item: ActiveViewerItem; onClose: () => void }) {
   const navigate = useNavigate();
   const { toggleSavePost, savedPostIds, isAuthenticated, setAuthModalOpen, expandToUniverse, openTrailEditor } = useStore();
+  const { data, type } = item;
+  const { openCanonEditor, getCanonEntryByContentId } = useCanonStore();
+  const canonEntry = data?.id ? getCanonEntryByContentId(data.id) : undefined;
+  const isInCanon = Boolean(canonEntry);
   const [isExperienceModalOpen, setExperienceModalOpen] = React.useState(false);
   const [isDownloadModalOpen, setDownloadModalOpen] = React.useState(false);
   const [imageError, setImageError] = React.useState(false);
-  const { data, type } = item;
 
   let imageUrl = '';
   let title = '';
@@ -476,7 +480,7 @@ function ViewerContent({ item, onClose }: { item: ActiveViewerItem; onClose: () 
               onClose();
             }
           }}
-          className="w-11 h-11 rounded-full flex items-center justify-center text-text-primary/80 hover:text-text-primary bg-bg-elevated/40 hover:bg-bg-elevated/80 backdrop-blur-md border border-border-subtle/50 transition-all duration-200 cursor-pointer shadow-sm active:scale-95 z-[10001] pointer-events-auto"
+          className="w-11 h-11 rounded-full flex items-center justify-center text-text-primary hover:text-text-primary popover-surface transition-all duration-200 cursor-pointer shadow-sm active:scale-95 z-[10001] pointer-events-auto"
         >
           <X className="w-5 h-5 stroke-[1.5]" />
         </button>
@@ -558,7 +562,27 @@ function ViewerContent({ item, onClose }: { item: ActiveViewerItem; onClose: () 
               )}
 
               {/* Editorial Action Buttons */}
-              <div className="flex flex-wrap items-center gap-6 mt-4 shrink-0 pointer-events-auto">
+              <div className="flex flex-wrap items-center gap-4 mt-4 shrink-0 pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (data) {
+                      openCanonEditor(canonEntry || data);
+                    }
+                  }}
+                  className={clsx(
+                    "flex items-center gap-2 text-xs tracking-[0.15em] uppercase transition-all cursor-pointer py-2 px-4 rounded-full border",
+                    isInCanon
+                      ? "bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25 shadow-xs"
+                      : "border-text-primary/20 text-text-primary hover:border-amber-400/60 hover:text-amber-400"
+                  )}
+                  title={isInCanon ? "View or edit in Personal Canon" : "Induct into Personal Canon"}
+                >
+                  <Crown className={clsx("w-3.5 h-3.5", isInCanon ? "fill-amber-400 text-amber-400" : "text-amber-400")} />
+                  <span>{isInCanon ? `In Personal Canon: ${canonEntry?.tier?.name || 'Inducted'}` : 'Add to Personal Canon'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={(e) => {

@@ -8,11 +8,13 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LandingPage } from './pages/LandingPage';
 import { CinematicLaunchTransition } from './components/landing/CinematicLaunchTransition';
 import { ThemeProvider } from './components/ThemeProvider';
+import { DialogProvider, GlobalDialogContainer } from './components/dialog';
 import { useInitializeApp } from './hooks/useInitializeApp';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { RouteSkeleton } from './components/ui/RouteSkeleton';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useStore } from './store/useStore';
+import { useCanonStore } from './store/useCanonStore';
 
 // Core Layout & Modals (Lazy-loaded to keep landing route feather-light)
 const AppLayout = React.lazy(() => import('./components/layout/AppLayout').then(m => ({ default: m.AppLayout })));
@@ -23,6 +25,7 @@ const SmartRuleBuilderModal = React.lazy(() => import('./components/collections/
 const TrailEditor = React.lazy(() => import('./components/trails/TrailEditor').then(m => ({ default: m.TrailEditor })));
 const TrailViewer = React.lazy(() => import('./components/trails/TrailViewer').then(m => ({ default: m.TrailViewer })));
 const CustomCursor = React.lazy(() => import('./components/ui/CustomCursor').then(m => ({ default: m.CustomCursor })));
+const CanonEntryEditorModal = React.lazy(() => import('./components/canon/CanonEntryEditorModal').then(m => ({ default: m.CanonEntryEditorModal })));
 
 // Lazy Load secondary routes
 const Home = React.lazy(() => import('./pages/Home').then(m => ({ default: m.Home })));
@@ -45,6 +48,8 @@ const Discovery = React.lazy(() => import('./pages/Discovery').then(m => ({ defa
 const MuseumPage = React.lazy(() => import('./pages/Museum').then(m => ({ default: m.MuseumPage })));
 const MuseumRoomPage = React.lazy(() => import('./pages/MuseumRoom').then(m => ({ default: m.MuseumRoomPage })));
 const CulturalDNAPage = React.lazy(() => import('./pages/CulturalDNA').then(m => ({ default: m.CulturalDNAPage })));
+const PersonalCanon = React.lazy(() => import('./pages/PersonalCanon').then(m => ({ default: m.PersonalCanon })));
+const ArchiveIntelligence = React.lazy(() => import('./pages/ArchiveIntelligence'));
 
 function AppContent() {
   useInitializeApp();
@@ -60,13 +65,19 @@ function AppContent() {
   const isTrailViewerOpen = useStore(s => s.isTrailViewerOpen);
   const closeTrailViewer = useStore(s => s.closeTrailViewer);
   const activeTrail = useStore(s => s.activeTrail);
+  const isCanonModalOpen = useCanonStore(s => s.isCanonModalOpen);
+  const closeCanonEditor = useCanonStore(s => s.closeCanonEditor);
+  const editingEntry = useCanonStore(s => s.editingEntry);
+  const editingArtifact = useCanonStore(s => s.editingArtifact);
 
   return (
-    <ThemeProvider>
+    <DialogProvider>
+      <ThemeProvider>
       <BrowserRouter>
         <CinematicLaunchTransition />
         <Suspense fallback={null}>
           <CustomCursor />
+          <GlobalDialogContainer />
           {isSettingsOpen && <SettingsOverlay />}
           {isDiscoveryActive && <ImportProgress />}
           {isCreateCollectionOpen && <CreateCollectionModal />}
@@ -82,6 +93,14 @@ function AppContent() {
               isOpen={isTrailEditorOpen} 
               onClose={closeTrailEditor} 
               trail={trailDraft} 
+            />
+          )}
+          {isCanonModalOpen && (
+            <CanonEntryEditorModal
+              isOpen={isCanonModalOpen}
+              onClose={closeCanonEditor}
+              entry={editingEntry}
+              artifact={editingArtifact}
             />
           )}
           {isTrailViewerOpen && (
@@ -130,12 +149,17 @@ function AppContent() {
               <Route path="museum" element={<Suspense fallback={<RouteSkeleton />}><MuseumPage /></Suspense>} />
               <Route path="museum/:roomId" element={<Suspense fallback={<RouteSkeleton />}><MuseumRoomPage /></Suspense>} />
               <Route path="dna" element={<Suspense fallback={<RouteSkeleton />}><CulturalDNAPage /></Suspense>} />
+              <Route path="canon" element={<Suspense fallback={<RouteSkeleton />}><PersonalCanon /></Suspense>} />
+              <Route path="archive-intelligence" element={<Suspense fallback={<RouteSkeleton />}><ArchiveIntelligence /></Suspense>} />
+              <Route path="intelligence" element={<Suspense fallback={<RouteSkeleton />}><ArchiveIntelligence /></Suspense>} />
+              <Route path="archive" element={<Suspense fallback={<RouteSkeleton />}><ArchiveIntelligence /></Suspense>} />
               {/* Fallback for unbuilt pages */}
               <Route path="*" element={<div className="p-8 text-center text-text-secondary">Page coming soon.</div>} />
             </Route>
           </Routes>
         </BrowserRouter>
       </ThemeProvider>
+    </DialogProvider>
   );
 }
 

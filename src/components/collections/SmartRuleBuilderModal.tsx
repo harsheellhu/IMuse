@@ -239,7 +239,7 @@ export function SmartRuleBuilderModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-bg-base/80 backdrop-blur-md"
+            className="dialog-backdrop"
             onClick={onClose}
           />
 
@@ -249,10 +249,10 @@ export function SmartRuleBuilderModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 15 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-bg-elevated border border-border-subtle rounded-2xl shadow-2xl z-10 overflow-hidden my-auto"
+            className="dialog-surface relative w-full max-w-4xl max-h-[92vh] flex flex-col z-10 overflow-hidden my-auto"
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-bg-elevated/60 backdrop-blur-sm">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface/40">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-accent-primary/10 text-accent-primary flex items-center justify-center">
                   <Sparkles className="w-4 h-4" />

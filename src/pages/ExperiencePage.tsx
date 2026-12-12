@@ -7,6 +7,7 @@ import { experiencesApi } from '../api/experiences';
 import { useSettingsStore } from '../store/useSettingsStore';
 import clsx from 'clsx';
 import { useImagePalette } from '../hooks/useImagePalette';
+import { showConfirm } from '../components/dialog';
 
 export function ExperiencePage() {
   const { id } = useParams<{ id: string }>();
@@ -33,7 +34,13 @@ export function ExperiencePage() {
   }, [id]);
 
   const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this connected experience?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete Connected Experience?',
+      message: 'Are you sure you want to delete this recorded cultural experience from your timeline?',
+      confirmText: 'Delete Experience',
+      variant: 'danger',
+    });
+    if (confirmed) {
       if (id) {
         await experiencesApi.delete(id);
         navigate('/profile');

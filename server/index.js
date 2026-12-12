@@ -37,6 +37,8 @@ import discoveryEngineRoutes from './routes/discoveryEngine.js';
 import museumRoutes from './routes/museum.js';
 import dnaRoutes from './routes/dna.js';
 import trailsRoutes from './routes/trails.js';
+import canonRoutes from './routes/canon.js';
+import archiveRoutes from './routes/archive.js';
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -58,6 +60,10 @@ app.use('/api/me/museum', museumRoutes);
 app.use('/api/me/dna', dnaRoutes);
 app.use('/api/me/trails', trailsRoutes);
 app.use('/api/trails', trailsRoutes);
+app.use('/api/me/canon', canonRoutes);
+app.use('/api/canon', canonRoutes);
+app.use('/api/me/archive', archiveRoutes);
+app.use('/api/archive', archiveRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

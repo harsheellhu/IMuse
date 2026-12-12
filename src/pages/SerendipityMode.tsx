@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Sparkles, ArrowRight, Save, X } from 'lucide-react';
 import { engineApi } from '../api/engine';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { showAlert } from '../components/dialog';
 
 import { useStore } from '../store/useStore';
 
@@ -56,10 +57,18 @@ export function SerendipityMode() {
     try {
       setIsSaving(true);
       await engineApi.saveSerendipityTrail(history);
-      alert('Serendipity trail saved as a new Collection!');
+      await showAlert({
+        title: 'Serendipity Trail Saved',
+        message: 'Your serendipity leap trail has been successfully saved as a new Collection in your archive.',
+        variant: 'success',
+      });
     } catch (err) {
       console.error(err);
-      alert('Failed to save trail.');
+      await showAlert({
+        title: 'Save Failed',
+        message: 'Failed to save serendipity trail. Please try again.',
+        variant: 'error',
+      });
     } finally {
       setIsSaving(false);
     }

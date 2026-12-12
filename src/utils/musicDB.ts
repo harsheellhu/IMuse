@@ -141,6 +141,12 @@ export const musicDB = {
     return { song, blob };
   },
 
+  async getBlob(blobId: string): Promise<Blob | null> {
+    const db = await getDB();
+    const blob = await db.get('blobs', blobId);
+    return blob || null;
+  },
+
   async getAllSongs(): Promise<Song[]> {
     const db = await getDB();
     let songs = await db.getAll('songs');

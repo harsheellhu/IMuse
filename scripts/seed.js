@@ -208,4 +208,5 @@ const insertSaved = db.prepare(`INSERT OR IGNORE INTO saved_items (user_id, cont
 // 6. Seed demo user preferences
 db.prepare(`INSERT OR IGNORE INTO preferences (user_id) VALUES (?)`).run('u-demo');
 
+import('./seed_canon.js').catch(console.error);
 console.log('Database seeding completed successfully.');

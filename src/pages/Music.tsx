@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { EditSongModal } from '../components/music/EditSongModal';
 import { musicDB } from '../utils/musicDB';
+import { showConfirm } from '../components/dialog';
 
 export function Music() {
   const { setBgGradient } = useStore();
@@ -25,7 +26,13 @@ export function Music() {
   }, [currentSong, setBgGradient]);
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this song?')) {
+    const confirmed = await showConfirm({
+      title: 'Delete Audio Track?',
+      message: 'Are you sure you want to remove this song from your audio database?',
+      confirmText: 'Delete Track',
+      variant: 'danger',
+    });
+    if (confirmed) {
       await musicDB.deleteSong(id);
       loadLibrary().then(setSongs);
     }

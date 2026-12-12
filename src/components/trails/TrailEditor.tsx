@@ -9,6 +9,7 @@ import { useStore } from '../../store/useStore';
 import { ArtifactPickerModal } from '../ui/ArtifactPickerModal';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { CONNECTION_LABELS } from './TrailViewer';
+import { ConfirmDialog } from '../dialog/ConfirmDialog';
 
 interface TrailEditorProps {
   isOpen: boolean;
@@ -169,7 +170,7 @@ export function TrailEditor({ isOpen, onClose, trail }: TrailEditorProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-bg-base/80 backdrop-blur-md"
+            className="dialog-backdrop"
             onClick={handleRequestClose}
           />
 
@@ -179,10 +180,10 @@ export function TrailEditor({ isOpen, onClose, trail }: TrailEditorProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 15 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-bg-elevated border border-border-subtle rounded-2xl shadow-2xl z-10 overflow-hidden my-auto"
+            className="dialog-surface relative w-full max-w-4xl max-h-[92vh] flex flex-col z-10 overflow-hidden my-auto"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-bg-elevated/60 backdrop-blur-sm">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle bg-surface/40">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-accent-primary/10 text-accent-primary flex items-center justify-center">
                   <Compass className="w-4 h-4" />
@@ -484,43 +485,19 @@ export function TrailEditor({ isOpen, onClose, trail }: TrailEditorProps) {
       />
 
       {/* Warn on Discard Edits */}
-      <AnimatePresence>
-        {isWarnCloseOpen && (
-          <div className="fixed inset-0 z-[12500] flex items-center justify-center p-4 bg-bg-base/80 backdrop-blur-sm select-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm p-6 rounded-2xl bg-bg-elevated border border-border-subtle shadow-2xl text-center"
-            >
-              <AlertCircle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
-              <h3 className="font-serif text-lg font-medium text-text-primary mb-2">Discard Unsaved Trail Edits?</h3>
-              <p className="text-xs text-text-secondary mb-6 leading-relaxed">
-                You have unsaved changes to this cultural trail. Closing will discard any new steps or annotations you defined.
-              </p>
-              <div className="flex gap-3 justify-center">
-                <button
-                  type="button"
-                  onClick={() => setWarnCloseOpen(false)}
-                  className="px-4 py-2 rounded-full border border-border-subtle text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-                >
-                  Keep Editing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWarnCloseOpen(false);
-                    onClose();
-                  }}
-                  className="px-5 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs uppercase tracking-wider font-medium shadow-md transition-all cursor-pointer"
-                >
-                  Discard Changes
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <ConfirmDialog
+        isOpen={isWarnCloseOpen}
+        onClose={() => setWarnCloseOpen(false)}
+        onConfirm={() => {
+          setWarnCloseOpen(false);
+          onClose();
+        }}
+        title="Discard Unsaved Trail Edits?"
+        message="You have unsaved changes to this cultural trail. Closing will discard any new steps or annotations you defined."
+        confirmText="Discard Changes"
+        cancelText="Keep Editing"
+        variant="warning"
+      />
     </>
   );
 }

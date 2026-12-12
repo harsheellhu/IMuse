@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, MapPin, Clock } from 'lucide-react';
+import { Calendar, MapPin, Clock, BookOpen } from 'lucide-react';
 import { Post } from '../../types';
 import { experiencesApi } from '../../api/experiences';
+import { Dialog } from '../dialog/Dialog';
 
 interface ExperienceLogModalProps {
   isOpen: boolean;
   onClose: () => void;
-  content: Post; // Can be any content type
+  content: Post;
 }
 
 export function ExperienceLogModal({ isOpen, onClose, content }: ExperienceLogModalProps) {
@@ -85,122 +85,110 @@ export function ExperienceLogModal({ isOpen, onClose, content }: ExperienceLogMo
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
-            onClick={handleClose}
-          />
-          <div className="fixed inset-0 flex items-center justify-center z-[101] p-4 pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="w-full max-w-md bg-bg-elevated border border-border-subtle rounded-2xl shadow-2xl overflow-hidden pointer-events-auto"
-            >
-              <div className="flex justify-between items-center p-4 border-b border-border-subtle/50">
-                <h3 className="text-sm font-medium uppercase tracking-widest text-text-primary">
-                  Log Experience
-                </h3>
-                <button onClick={handleClose} className="p-2 hover:bg-bg-base/50 rounded-full transition-colors text-text-muted hover:text-text-primary">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-6">
-                <div className="flex items-center gap-4">
-                  {content.imageUrl && (
-                    <img src={content.imageUrl} alt={content.title} className="w-12 h-12 object-cover rounded-md shadow-sm" />
-                  )}
-                  <div>
-                    <h4 className="font-serif text-lg text-text-primary line-clamp-1">{content.title}</h4>
-                    <p className="text-xs uppercase tracking-widest text-text-muted">{content.type}</p>
-                  </div>
-                </div>
-
-                {step === 1 && (
-                  <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                    <h4 className="text-sm text-text-secondary">What did you do?</h4>
-                    <div className="grid grid-cols-1 gap-2">
-                      {getEventTypes().map((type) => (
-                        <button
-                          key={type.value}
-                          onClick={() => { setEventType(type.value); setStep(2); }}
-                          className="px-4 py-3 text-left rounded-xl border border-border-subtle hover:border-text-primary hover:bg-bg-base/50 transition-colors text-text-primary"
-                        >
-                          {type.label}
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {step === 2 && (
-                  <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-5">
-                    <div className="space-y-3">
-                      <label className="text-sm text-text-secondary flex items-center gap-2">
-                        <Calendar className="w-4 h-4" /> When? (Optional)
-                      </label>
-                      <input 
-                        type="date" 
-                        value={date} 
-                        onChange={(e) => setDate(e.target.value)}
-                        className="w-full bg-bg-base border border-border-subtle rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-text-primary"
-                      />
-                    </div>
-                    
-                    {date && (
-                      <div className="space-y-3">
-                        <label className="text-sm text-text-secondary flex items-center gap-2">
-                          <Clock className="w-4 h-4" /> Time? (Optional)
-                        </label>
-                        <input 
-                          type="time" 
-                          value={time} 
-                          onChange={(e) => setTime(e.target.value)}
-                          className="w-full bg-bg-base border border-border-subtle rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-text-primary"
-                        />
-                      </div>
-                    )}
-
-                    {['VISITED', 'WATCHED', 'REWATCHED', 'REVISITED'].includes(eventType) && (
-                      <div className="space-y-3">
-                        <label className="text-sm text-text-secondary flex items-center gap-2">
-                          <MapPin className="w-4 h-4" /> Where? (Optional)
-                        </label>
-                        <input 
-                          type="text"
-                          placeholder="e.g. Athens, Greece or Home"
-                          value={locationName} 
-                          onChange={(e) => setLocationName(e.target.value)}
-                          className="w-full bg-bg-base border border-border-subtle rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-text-primary"
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex justify-end gap-3 pt-4 border-t border-border-subtle/50">
-                      <button onClick={() => setStep(1)} className="px-4 py-2 text-sm text-text-muted hover:text-text-primary transition-colors">
-                        Back
-                      </button>
-                      <button 
-                        onClick={handleSubmit} 
-                        disabled={isSubmitting}
-                        className="px-6 py-2 bg-text-primary text-bg-base rounded-full text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
-                      >
-                        {isSubmitting ? 'Saving...' : 'Save'}
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
+    <Dialog
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="compact"
+      title="Log Cultural Experience"
+      description="Record when and where you engaged with this artifact"
+      headerIcon={<BookOpen className="w-4 h-4 text-accent-primary" />}
+    >
+      <div className="space-y-5">
+        {/* Artifact Snippet */}
+        <div className="flex items-center gap-3.5 p-3 rounded-xl bg-surface/60 border border-border-subtle/50">
+          {content.imageUrl && (
+            <img src={content.imageUrl} alt={content.title} className="w-12 h-12 object-cover rounded-lg shadow-sm border border-border-subtle/40 shrink-0" />
+          )}
+          <div className="min-w-0 flex-1">
+            <h4 className="font-serif text-sm font-medium text-text-primary truncate">{content.title}</h4>
+            <p className="text-[10px] uppercase tracking-widest text-text-muted font-mono mt-0.5">{content.type}</p>
           </div>
-        </>
-      )}
-    </AnimatePresence>
+        </div>
+
+        {/* Step 1: Action Type */}
+        {step === 1 && (
+          <div className="space-y-3">
+            <h5 className="text-xs text-text-secondary font-mono uppercase tracking-wider">How did you experience this?</h5>
+            <div className="grid grid-cols-1 gap-2">
+              {getEventTypes().map((type) => (
+                <button
+                  key={type.value}
+                  type="button"
+                  onClick={() => { setEventType(type.value); setStep(2); }}
+                  className="px-4 py-3 text-left rounded-xl border border-border-subtle hover:border-accent-primary bg-surface/40 hover:bg-surface/80 transition-all text-xs font-medium text-text-primary cursor-pointer flex items-center justify-between group"
+                >
+                  <span>{type.label}</span>
+                  <span className="text-text-muted group-hover:text-accent-primary transition-colors text-xs">→</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Time and Location */}
+        {step === 2 && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-xs text-text-secondary flex items-center gap-2 font-medium">
+                <Calendar className="w-3.5 h-3.5 text-accent-primary" /> When? (Optional)
+              </label>
+              <input 
+                type="date" 
+                value={date} 
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full bg-surface/80 border border-border-subtle rounded-xl px-4 py-2.5 text-xs text-text-primary focus:outline-none focus:border-accent-primary transition-colors"
+              />
+            </div>
+            
+            {date && (
+              <div className="space-y-2">
+                <label className="text-xs text-text-secondary flex items-center gap-2 font-medium">
+                  <Clock className="w-3.5 h-3.5 text-accent-primary" /> Time? (Optional)
+                </label>
+                <input 
+                  type="time" 
+                  value={time} 
+                  onChange={(e) => setTime(e.target.value)}
+                  className="w-full bg-surface/80 border border-border-subtle rounded-xl px-4 py-2.5 text-xs text-text-primary focus:outline-none focus:border-accent-primary transition-colors"
+                />
+              </div>
+            )}
+
+            {['VISITED', 'WATCHED', 'REWATCHED', 'REVISITED'].includes(eventType) && (
+              <div className="space-y-2">
+                <label className="text-xs text-text-secondary flex items-center gap-2 font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-accent-primary" /> Location? (Optional)
+                </label>
+                <input 
+                  type="text"
+                  placeholder="e.g. Athens, Greece or Home"
+                  value={locationName} 
+                  onChange={(e) => setLocationName(e.target.value)}
+                  className="w-full bg-surface/80 border border-border-subtle rounded-xl px-4 py-2.5 text-xs text-text-primary focus:outline-none focus:border-accent-primary transition-colors placeholder:text-text-muted/60"
+                />
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-border-subtle/50">
+              <button 
+                type="button"
+                onClick={() => setStep(1)} 
+                className="px-4 py-2 rounded-full border border-border-subtle text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              >
+                Back
+              </button>
+              <button 
+                type="button"
+                onClick={handleSubmit} 
+                disabled={isSubmitting}
+                className="px-6 py-2 bg-text-primary text-bg-base rounded-full text-xs uppercase tracking-wider font-medium hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+              >
+                {isSubmitting ? 'Recording...' : 'Log Entry'}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Dialog>
   );
 }

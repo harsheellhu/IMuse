@@ -5,6 +5,7 @@
  */
 
 import { ThemeTokens, ThemeDefinition, CustomPalette, BUILTIN_THEMES } from './tokens';
+import { DialogCustomization, DEFAULT_DIALOG_SETTINGS, applyDialogTokensToRoot } from './dialogTokens';
 
 export interface ApplyThemeOptions {
   themeId?: string;
@@ -15,6 +16,7 @@ export interface ApplyThemeOptions {
   borderWidth?: string;
   glassIntensity?: number;
   shadowIntensity?: number;
+  dialogSettings?: DialogCustomization;
 }
 
 /**
@@ -179,6 +181,10 @@ export function applyThemeTokensToRoot(
   if (options?.themeId) {
     root.classList.add(`theme-${options.themeId}`);
   }
+
+  // 19. Dialog & Glass Custom Properties
+  const dialogSettings = options?.dialogSettings || (typeof window !== 'undefined' ? (window as any).__imuse_dialogSettings : undefined) || DEFAULT_DIALOG_SETTINGS;
+  applyDialogTokensToRoot(dialogSettings, isDark, tokens.accent, options?.themeId || 'default');
 }
 
 /**

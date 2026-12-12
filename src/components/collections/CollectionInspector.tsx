@@ -9,6 +9,7 @@ import { Collection, CollectionLayout } from '../../types';
 import { useStore } from '../../store/useStore';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { CoverPickerModal } from './CoverPickerModal';
+import { ConfirmDialog } from '../dialog/ConfirmDialog';
 
 interface CollectionInspectorProps {
   collection: Collection | null;
@@ -89,7 +90,7 @@ export function CollectionInspector({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-bg-base/70 backdrop-blur-sm"
+            className="dialog-backdrop"
             onClick={onClose}
           />
 
@@ -99,7 +100,7 @@ export function CollectionInspector({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-            className="relative w-full max-w-md h-full bg-bg-elevated border-l border-border-subtle shadow-2xl flex flex-col z-10 overflow-hidden"
+            className="dialog-surface rounded-none border-y-0 border-r-0 border-l relative w-full max-w-md h-full shadow-2xl flex flex-col z-10 overflow-hidden"
           >
             {/* Header */}
             <div className="p-6 border-b border-border-subtle flex items-start justify-between">
@@ -301,40 +302,21 @@ export function CollectionInspector({
       />
 
       {/* Confirmation Modal for Delete */}
-      <AnimatePresence>
-        {isConfirmDeleteOpen && (
-          <div className="fixed inset-0 z-[12000] flex items-center justify-center p-4 bg-bg-base/80 backdrop-blur-sm select-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm p-6 rounded-2xl bg-bg-elevated border border-border-subtle shadow-2xl text-center"
-            >
-              <h3 className="font-serif text-xl font-medium text-text-primary mb-2">Delete Collection?</h3>
-              <p className="text-xs text-text-secondary mb-6 leading-relaxed">
-                Are you sure you want to delete <span className="text-text-primary font-medium">"{collection.title}"</span>? 
-                This action cannot be undone. Any artifacts contained within will remain safely in your library.
-              </p>
-              <div className="flex gap-3 justify-center">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteOpen(false)}
-                  className="px-4 py-2 rounded-full border border-border-subtle text-xs text-text-secondary hover:text-text-primary font-medium transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="px-5 py-2 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs uppercase tracking-wider font-medium shadow-md transition-all cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <ConfirmDialog
+        isOpen={isConfirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Collection?"
+        message={
+          <>
+            Are you sure you want to delete <span className="text-text-primary font-medium">"{collection.title}"</span>? 
+            This action cannot be undone. Any artifacts contained within will remain safely in your library.
+          </>
+        }
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="danger"
+      />
     </>
   );
 }

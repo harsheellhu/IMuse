@@ -3,6 +3,33 @@ import { persist } from 'zustand/middleware';
 import { preferencesApi } from '../api/preferences';
 import { CustomPalette, BUILTIN_THEMES, deriveCompleteThemeTokens } from '../theme/tokens';
 import { applyTheme } from '../theme/applyTheme';
+import { 
+  DialogAppearance, 
+  DialogBlur,
+  DialogOpacity,
+  DialogRadius,
+  DialogShadow,
+  DialogMobilePresentation,
+  DialogWidthPreference,
+  DialogTintIntensity,
+  DialogAnimationIntensity,
+  DialogCustomization, 
+  DEFAULT_DIALOG_SETTINGS, 
+  applyDialogTokensToRoot 
+} from '../theme/dialogTokens';
+
+export type { 
+  DialogAppearance, 
+  DialogBlur,
+  DialogOpacity,
+  DialogRadius,
+  DialogShadow,
+  DialogMobilePresentation,
+  DialogWidthPreference,
+  DialogTintIntensity,
+  DialogAnimationIntensity,
+  DialogCustomization 
+};
 
 export type AppearanceMode = string;
 export type LandingStyle = 'minimal' | 'editorial' | 'observatory' | 'archive' | 'gallery' | 'cosmic' | 'tron' | 'monolith' | 'paper' | 'terminal' | 'slideshow';
@@ -36,6 +63,7 @@ export interface SettingsState {
   homeLayout: HomeLayout;
   interfaceSounds: InterfaceSounds;
   skipLandingPage: boolean;
+  dialogSettings: DialogCustomization;
 
   // Custom Color Palettes & Preferences
   customPalettes: CustomPalette[];
@@ -70,8 +98,11 @@ export interface SettingsState {
   };
 
   // Actions
-  setSettings: (settings: Partial<Omit<SettingsState, 'presets' | 'isSettingsOpen' | 'setSettings' | 'applyPreset' | 'savePreset' | 'deletePreset' | 'randomize' | 'resetToDefault' | 'discoveryTask' | 'updateDiscoveryTask' | 'createCustomPalette' | 'updateCustomPalette' | 'deleteCustomPalette' | 'duplicatePalette' | 'toggleFavoritePalette' | 'addRecentPalette'>>) => void;
+  setSettings: (settings: Partial<Omit<SettingsState, 'presets' | 'isSettingsOpen' | 'setSettings' | 'applyPreset' | 'savePreset' | 'deletePreset' | 'randomize' | 'resetToDefault' | 'discoveryTask' | 'updateDiscoveryTask' | 'createCustomPalette' | 'updateCustomPalette' | 'deleteCustomPalette' | 'duplicatePalette' | 'toggleFavoritePalette' | 'addRecentPalette' | 'setDialogAppearance' | 'setDialogCustomization' | 'resetDialogCustomization'>>) => void;
   setAppearance: (themeId: string) => void;
+  setDialogAppearance: (appearance: DialogAppearance) => void;
+  setDialogCustomization: (customization: Partial<DialogCustomization>) => void;
+  resetDialogCustomization: () => void;
   createCustomPalette: (palette: Omit<CustomPalette, 'id' | 'createdAt' | 'updatedAt'>) => CustomPalette;
   updateCustomPalette: (id: string, updates: Partial<CustomPalette>) => void;
   deleteCustomPalette: (id: string) => void;
@@ -103,6 +134,7 @@ const defaultSettings = {
   homeLayout: 'masonry' as HomeLayout,
   interfaceSounds: 'balanced' as InterfaceSounds,
   skipLandingPage: false,
+  dialogSettings: DEFAULT_DIALOG_SETTINGS,
   customPalettes: [] as CustomPalette[],
   favoritePalettes: ['default', 'obsidian', 'paper', 'tron'] as string[],
   recentPalettes: [] as string[],
@@ -164,6 +196,54 @@ export const useSettingsStore = create<SettingsState>()(
         set(updates);
         applyTheme(targetTheme || themeId, state.customPalettes);
         preferencesApi.update(updates).catch(console.error);
+      },
+
+      setDialogAppearance: (appearance) => {
+        const state = get();
+        const nextSettings: DialogCustomization = {
+          ...state.dialogSettings,
+          appearance,
+        };
+        set({ dialogSettings: nextSettings });
+        if (typeof window !== 'undefined') {
+          (window as any).__imuse_dialogSettings = nextSettings;
+          const root = window.document.documentElement;
+          const isDark = root.classList.contains('dark');
+          const accent = getComputedStyle(root).getPropertyValue('--color-accent').trim() || '#38BDF8';
+          applyDialogTokensToRoot(nextSettings, isDark, accent, state.appearance);
+        }
+        preferencesApi.update({ dialogSettings: nextSettings } as any).catch(console.error);
+      },
+
+      setDialogCustomization: (customization) => {
+        const state = get();
+        const nextSettings: DialogCustomization = {
+          ...state.dialogSettings,
+          ...customization,
+        };
+        set({ dialogSettings: nextSettings });
+        if (typeof window !== 'undefined') {
+          (window as any).__imuse_dialogSettings = nextSettings;
+          const root = window.document.documentElement;
+          const isDark = root.classList.contains('dark');
+          const accent = getComputedStyle(root).getPropertyValue('--color-accent').trim() || '#38BDF8';
+          applyDialogTokensToRoot(nextSettings, isDark, accent, state.appearance);
+        }
+        preferencesApi.update({ dialogSettings: nextSettings } as any).catch(console.error);
+      },
+
+      resetDialogCustomization: () => {
+        const state = get();
+        const nextSettings = DEFAULT_DIALOG_SETTINGS;
+        set({ dialogSettings: nextSettings });
+        if (typeof window !== 'undefined') {
+          (window as any).__imuse_dialogSettings = nextSettings;
+          const root = window.document.documentElement;
+          const isDark = root.classList.contains('dark');
+          const accent = getComputedStyle(root).getPropertyValue('--color-accent').trim() || '#38BDF8';
+          applyDialogTokensToRoot(nextSettings, isDark, accent, state.appearance);
+        }
+        preferencesApi.update({ dialogSettings: nextSettings } as any).catch(console.error);
       },
 
       createCustomPalette: (paletteData) => {
@@ -370,6 +450,7 @@ export const useSettingsStore = create<SettingsState>()(
           interfaceSounds: state.interfaceSounds,
           slideshowConfig: state.slideshowConfig,
           skipLandingPage: state.skipLandingPage,
+          dialogSettings: state.dialogSettings,
         };
         set((s) => ({
           presets: { ...s.presets, [name]: presetData }
@@ -476,6 +557,7 @@ export const useSettingsStore = create<SettingsState>()(
         interfaceSounds: state.interfaceSounds,
         skipLandingPage: state.skipLandingPage,
         slideshowConfig: state.slideshowConfig,
+        dialogSettings: state.dialogSettings,
         presets: state.presets,
       }),
     }
